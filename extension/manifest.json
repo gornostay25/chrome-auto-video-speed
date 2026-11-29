@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto Video Speed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Set playback speed on any page with <video> — per tab via icon, default in settings.",
   "incognito": "spanning",
   "permissions": ["storage"],

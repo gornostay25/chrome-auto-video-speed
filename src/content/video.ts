@@ -18,10 +18,15 @@ type ResolveSpeedResponse = {
 };
 
 function applyToAllVideos(): void {
-  if (playbackRate === 0) return; // if playbackRate == 0, disable speed setting
+  let rate = playbackRate;
+  if (rate === 0) return; // if playbackRate == 0, disable speed setting
+  if (document.querySelectorAll(".ytp-skip-ad-button").length > 0) {
+    // skip ads
+    rate = 5;
+  }
   for (const video of document.querySelectorAll("video")) {
-    if (video.playbackRate !== playbackRate) {
-      video.playbackRate = playbackRate;
+    if (video.playbackRate !== rate) {
+      video.playbackRate = rate;
     }
   }
 }
