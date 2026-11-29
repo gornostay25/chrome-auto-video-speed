@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Auto Video Speed — Settings</title>
+    <style>
+      body {
+        font: 14px system-ui, sans-serif;
+        margin: 1.5rem;
+        max-width: 24rem;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 0.75rem;
+      }
+      p {
+        color: #444;
+        font-size: 0.9rem;
+      }
+      #status {
+        margin-top: 0.75rem;
+        min-height: 1.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Default video speed</h1>
+    <p>
+      Used on new tabs until you change speed via the extension icon (per tab).
+      <strong>0</strong> = disabled — the extension will not change playback rate.
+    </p>
+    <label for="speed">Speed</label>
+    <input id="speed" type="number" min="0" step="0.05" />
+    <button type="button" id="save">Save</button>
+    <div id="status" role="status"></div>
+    <script src="options.js"></script>
+  </body>
+</html>

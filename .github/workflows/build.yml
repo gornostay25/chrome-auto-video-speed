@@ -1,0 +1,88 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - extension/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Read manifest versions
+        id: versions
+        run: |
+          current=$(jq -r .version extension/manifest.json)
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            previous=$(git show "HEAD^:extension/manifest.json" | jq -r .version)
+          else
+            previous=""
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+      - name: Decide whether to release
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run — release current manifest version."
+            exit 0
+          fi
+
+          current="${{ steps.versions.outputs.current }}"
+          previous="${{ steps.versions.outputs.previous }}"
+
+          if [ -z "$previous" ] || [ "$previous" != "$current" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            if [ -z "$previous" ]; then
+              echo "First commit on branch — releasing v${current}."
+            else
+              echo "Version changed ${previous} → ${current}."
+            fi
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "manifest version unchanged (${current}); skipping release."
+          fi
+
+      - name: Setup Bun
+        if: steps.gate.outputs.run == 'true'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Build extension
+        if: steps.gate.outputs.run == 'true'
+        run: bun run build
+
+      - name: Package chrome-auto-video-speed.zip
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          staging=chrome-auto-video-speed
+          rm -rf "$staging" chrome-auto-video-speed.zip
+          mkdir -p "$staging"
+          cp -r dist/extension/. "$staging/"
+          zip -r chrome-auto-video-speed.zip "$staging"
+
+      - name: Create GitHub release
+        if: steps.gate.outputs.run == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.versions.outputs.current }}
+          name: Auto Video Speed ${{ steps.versions.outputs.current }}
+          files: chrome-auto-video-speed.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true

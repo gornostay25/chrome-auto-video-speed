@@ -1,0 +1,16 @@
+{
+  "name": "chrome-auto-video-speed",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "chrome-types": "^0.1.465"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}
