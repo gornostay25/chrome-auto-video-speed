@@ -7,7 +7,7 @@
       body {
         font: 14px system-ui, sans-serif;
         margin: 1.5rem;
-        max-width: 24rem;
+        max-width: 28rem;
       }
       label {
         display: block;
@@ -18,26 +18,39 @@
         box-sizing: border-box;
         margin-bottom: 0.75rem;
       }
-      p {
+      p,
+      .hint {
         color: #444;
         font-size: 0.9rem;
       }
-      #status {
-        margin-top: 0.75rem;
-        min-height: 1.25rem;
+      .hint {
+        font-size: 0.85rem;
+        margin-top: -0.35rem;
+        margin-bottom: 0.75rem;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #ddd;
+        margin: 1.25rem 0;
       }
     </style>
   </head>
   <body>
-    <h1>Default video speed</h1>
-    <p>
-      Used on new tabs until you change speed via the extension icon (per tab).
-      <strong>0</strong> = disabled — the extension will not change playback rate.
-    </p>
+    <h1>Defaults</h1>
+    <p>Used on new tabs until you change values in the extension popup (per tab).</p>
+
     <label for="speed">Speed</label>
     <input id="speed" type="number" min="0" step="0.05" />
-    <button type="button" id="save">Save</button>
-    <div id="status" role="status"></div>
+    <p class="hint"><strong>0</strong> = disabled — do not change playback rate.</p>
+
+    <hr />
+
+    <label for="skipTo">Skip to (seconds)</label>
+    <input id="skipTo" type="number" min="0" step="1" />
+    <label for="sequence">Sequence keys</label>
+    <input id="sequence" type="text" spellcheck="false" />
+    <p class="hint">Comma-separated. Skip off if empty or skip time is <strong>0</strong>.</p>
+
     <script src="options.js"></script>
   </body>
 </html>

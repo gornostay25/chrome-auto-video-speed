@@ -4,9 +4,11 @@ Chrome extension (MV3): sets `playbackRate` on all `<video>` elements on http(s)
 
 ## Behavior
 
-- **Default speed** — `chrome.storage.local`, edited on the extension **Options** page (`0` = disabled, no rate changes).
-- **Per tab** — icon click → `prompt()`; value stored in `chrome.storage.session` keyed by tab id (survives reload in the same tab, not shared with other tabs).
-- Interval every 500ms applies speed to all videos on the page (skipped when speed is `0`).
+- **Defaults** — Options page: speed, skip-to time (seconds), key sequence (comma-separated). Changes save automatically.
+- **Per tab** — toolbar popup: same fields; stored in `chrome.storage.session` for that tab (survives reload).
+- **Speed `0`** — do not change playback rate.
+- **Skip** — enabled only when skip time **> 0** and sequence is non-empty. After the key sequence, seek once on the next apply (same as before).
+- Interval every 500ms applies speed (and ad boost on YouTube when skip-ad button is present).
 
 ## Build
 

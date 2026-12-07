@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Auto Video Speed",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Set playback speed on any page with <video> — per tab via icon, default in settings.",
   "incognito": "spanning",
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "background": {
     "service_worker": "background/service-worker.js"
   },
   "action": {
-    "default_title": "Set video speed for this tab"
+    "default_title": "Auto Video Speed",
+    "default_popup": "popup/popup.html"
   },
   "options_ui": {
     "page": "options/options.html",

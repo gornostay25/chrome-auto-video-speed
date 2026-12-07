@@ -1,55 +1,65 @@
+import { normalizeTabSettings, resolveTabSettings } from "../shared/resolve-settings";
 import {
-  DEFAULT_PLAYBACK_RATE,
-  DEFAULT_SPEED_KEY,
-  isValidSpeed,
-  tabSpeedKey,
+  APPLY_TAB_SETTINGS_MESSAGE,
+  tabIdFromSettingsKey,
+  tabSettingsKey,
 } from "../shared/constants";
 
-chrome.action.onClicked.addListener(async (tab) => {
-  if (tab.id === undefined) return;
-
-  try {
-    await chrome.tabs.sendMessage(tab.id, { type: "promptSpeed" });
-  } catch {
-    // Tab has no content script or frame not ready
-  }
-});
-
 chrome.tabs.onRemoved.addListener((tabId) => {
-  void chrome.storage.session.remove(tabSpeedKey(tabId));
+  void chrome.storage.session.remove(tabSettingsKey(tabId));
 });
 
-chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-  const tabId = sender.tab?.id;
-  if (tabId === undefined) {
-    sendResponse({});
-    return;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "session") return;
+
+  for (const [key, { newValue }] of Object.entries(changes)) {
+    const tabId = tabIdFromSettingsKey(key);
+    if (tabId === undefined) continue;
+
+    void chrome.tabs
+      .sendMessage(tabId, {
+        type: APPLY_TAB_SETTINGS_MESSAGE,
+        settings: newValue ?? null,
+      })
+      .catch(() => {
+        // Tab has no content script or frame not ready
+      });
   }
+});
 
-  if (message?.type === "resolveSpeed") {
-    const key = tabSpeedKey(tabId);
-    const session = await chrome.storage.session.get(key);
-    const local = await chrome.storage.local.get(DEFAULT_SPEED_KEY);
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    const tabId =
+      typeof message?.tabId === "number" ? message.tabId : sender.tab?.id;
 
-    const override = session[key];
-    const hasOverride = isValidSpeed(override);
-    const defaultSpeed = local[DEFAULT_SPEED_KEY];
-    const speed = hasOverride
-      ? override
-      : isValidSpeed(defaultSpeed)
-        ? defaultSpeed
-        : DEFAULT_PLAYBACK_RATE;
+    if (tabId === undefined) {
+      sendResponse({});
+      return;
+    }
 
-    sendResponse({ tabId, speed, hasOverride });
-    return;
-  }
+    if (message?.type === "resolveSettings") {
+      sendResponse(await resolveTabSettings(tabId));
+      return;
+    }
 
-  if (message?.type === "setTabSpeed" && isValidSpeed(message.speed)) {
-    await chrome.storage.session.set({
-      [tabSpeedKey(tabId)]: message.speed,
-    });
-    sendResponse({ ok: true });
-  }
+    if (message?.type === "setTabSettings") {
+      const normalized = normalizeTabSettings({
+        speed: message.speed,
+        skipToSeconds: message.skipToSeconds,
+        sequenceKeys: message.sequenceKeys,
+      });
+      if (!normalized) {
+        sendResponse({ ok: false });
+        return;
+      }
+
+      await chrome.storage.session.set({
+        [tabSettingsKey(tabId)]: normalized,
+      });
+      sendResponse({ ok: true });
+      return;
+    }
+  })();
 
   return true;
 });
